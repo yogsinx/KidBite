@@ -1,47 +1,51 @@
-# BabyBites — PRD
+# KidBite — PRD (v2)
 
 ## Overview
-BabyBites is an Expo React Native mobile/PWA app for parents to track baby meals, introduce solids safely, monitor allergen reactions, plan upcoming meals, and auto-generate shopping lists. Offline-first architecture with cloud sync via MongoDB.
+KidBite is an Expo React Native mobile/PWA for parents to track baby meals, introduce solids safely, monitor allergens, get age-appropriate meal plans, and learn along the way. Offline-ready architecture with MongoDB backend.
 
 ## Tech Stack
-- **Backend**: FastAPI + MongoDB (Motor) + JWT Bearer auth + bcrypt
-- **Frontend**: Expo Router (SDK 54), Nunito Google Fonts, expo-secure-store (native) / AsyncStorage (web), axios
-- **Design**: Charcoal #171e19 / Vibrant Red #ca0013 / Sage #b7c6c2 / Off-White #eeebe3, 40px card radius, Nunito Black headlines
+- **Backend**: FastAPI + MongoDB (Motor) + JWT Bearer + bcrypt
+- **Frontend**: Expo Router (SDK 54), Nunito 400–900, expo-secure-store (native) / AsyncStorage (web), axios, date-fns
+- **Design**: Sophisticated Playful — Charcoal #171e19 / Red #ca0013 / Sage #b7c6c2 / Off-white #eeebe3, 40px main radius
 
-## Core Features
-1. **JWT Auth** — register (email + password + baby details), login, profile update, logout. Admin seeded on startup.
-2. **Food Explorer** — 40 seeded foods (fruits, veggies, grains, proteins, dairy, 10 common allergens) with emoji, nutrition, serving tips, age-ready.
-3. **Meal Logging** — pick foods, portion (S/M/L), texture (puree/mashed/soft/finger), reaction (none/mild/moderate/severe), notes. FAB accessible from every tab.
-4. **Automatic Allergen Tracking** — logging a food where `is_common_allergen=true` auto-creates/updates an entry in Allergen_Tracker with worst-severity escalation.
-5. **Meal Planner** — schedule breakfast/lunch/dinner/snack by date, one-tap convert-to-log (plan is deleted).
-6. **Shopping List** — aggregates food_ids across upcoming plans with count + source plan IDs.
-7. **Chronological Timeline** — home shows meals filtered by selected day with stats (total / today / allergens tracked).
+## Core Features (v2)
+1. **JWT auth** — admin auto-seeded (`admin@kidbite.com` / `admin123`)
+2. **Extended 3-step registration** — (email/password → baby info + parent phone → known allergens multi-select)
+3. **Onboarding-aware food filter** — age-ready filter (default ON) based on `baby_age_months`
+4. **40 seeded foods** with nutrition, serving tips, allergen flags
+5. **Meal logging with 5 slots** — early_morning (07:00), breakfast (09:00), lunch (12:30), evening_snack (16:00), dinner (19:00). Submit updates home instantly.
+6. **In-app meal-time banner** — shows "Up next" card 30m before / 60m after each slot.
+7. **Age-based weekly diet plan templates** (6-8m, 9-11m, 12m+) — tap USE to save as your own customizable plan.
+8. **Automatic allergen tracking** with worst-severity escalation.
+9. **Rich home analytics** — progress hero (slots done / calories), macros bars (protein/carbs/fat vs age-based targets), week calorie bar chart, articles carousel.
+10. **Dedicated Learn tab** — 4 curated guides (First Meal, Quantity, Common Mistakes, Responsive Feeding) with filter chips.
+11. **First-run coachmarks** — 4 tips stored in AsyncStorage; "?" button re-opens each.
+12. **One-off meal plans + shopping list aggregator** (unchanged).
+13. **Extended profile** — baby info + parent_email, parent_phone, known_allergens (9 options).
 
-## Data Models (MongoDB)
-- `users` — id, email (unique index), password_hash, baby_name, baby_age_months, role
-- `foods` — id, name, emoji, category, nutritional_info, serving_tips, is_common_allergen, age_ready_months (seeded)
-- `meal_logs` — id, user_id, timestamp, portion_size, texture, notes, reaction_type, food_ids
-- `allergen_tracker` — id, user_id, food_id, first_introduced_date, times_introduced, reaction_severity
-- `meal_plans` — id, user_id, scheduled_date, meal_type, notes, food_ids
+## New Data Models
+- `users` adds: `parent_email`, `parent_phone`, `known_allergens[]`, `onboarded`
+- `meal_logs` adds: `meal_slot`
+- `user_plans` (new) — user_id, plan (7-day x 5-slot food_ids)
 
-## API (all prefixed `/api`)
-- Auth: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout`, `PATCH /auth/profile`
-- Foods: `GET /foods?q&category&allergen`, `GET /foods/{id}`
-- Meal logs: `POST /meal-logs`, `GET /meal-logs?date`, `DELETE /meal-logs/{id}`, `GET /meal-logs/stats/summary`
-- Allergen tracker: `GET /allergen-tracker`, `PATCH /allergen-tracker/{id}`
-- Meal plans: `POST/GET/DELETE /meal-plans`, `POST /meal-plans/{id}/convert`
-- Shopping list: `GET /shopping-list`
+## New API (all under `/api`)
+- `GET /weekly-plan/template` — age-appropriate 7-day x 5-slot template, foods hydrated
+- `GET/PUT /my-weekly-plan` — user's saved custom plan (raw ids + hydrated)
+- `GET /stats/today-nutrition` — calories/macros + age-based targets + slots_completed + meals_logged
+- `GET /stats/week-nutrition` — last-7-days bar chart data
 
 ## Screens
-- `/login`, `/register`
-- `(tabs)` with floating pill nav: Home, Foods, Plan, Profile + red center FAB
-- Modals: `/log-meal`, `/plan-meal`
-- Sub-screens: `/food/[id]`, `/allergens`, `/shopping`
+- `/login`, `/register` (3-step)
+- `(tabs)`: Home, Foods, Learn, Plan + center FAB → log-meal
+- `/log-meal` — with meal-slot selector + age filter
+- `/profile` — extended fields + 9 allergen chips
+- `/weekly-plan` — template / custom toggle, day picker, 5 slot cards
+- `/article/[id]`, `/food/[id]`, `/allergens`, `/shopping`, `/plan-meal` (unchanged)
 
 ## Test Credentials
-See `/app/memory/test_credentials.md`. Admin: `admin@babybites.com` / `admin123`.
+See `/app/memory/test_credentials.md` — `admin@kidbite.com` / `admin123`.
 
-## Out of Scope (v1)
-- Offline-only mode / SQLite (chose MongoDB cloud sync for preview)
-- Push notifications / sharing
-- Growth charts and pediatrician export
+## Out of Scope (v2)
+- Native push notifications (planned — uses expo-notifications on device build)
+- Editing individual meal slots inside weekly-plan (today: reset-to-template or override via one-off meal-plans)
+- Pediatrician export, growth charts
