@@ -26,18 +26,29 @@ export default function ProfileScreen() {
   const [parentEmail, setParentEmail] = useState(user?.parent_email ?? '');
   const [parentPhone, setParentPhone] = useState(user?.parent_phone ?? '');
   const [allergens, setAllergens] = useState<string[]>(user?.known_allergens ?? []);
+  const [pedMode, setPedMode] = useState<boolean>(user?.nutrition_mode === 'pediatrician');
+  const [tCal, setTCal] = useState(String(user?.nutrition_targets?.calories ?? ''));
+  const [tProt, setTProt] = useState(String(user?.nutrition_targets?.protein_g ?? ''));
+  const [tIron, setTIron] = useState(String(user?.nutrition_targets?.iron_mg ?? ''));
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setSaving(true);
     try {
       const months = parseInt(ageMonths, 10);
+      const targets: any = {};
+      const parseNum = (s: string) => { const n = parseFloat(s); return isNaN(n) ? undefined : n; };
+      const c = parseNum(tCal); if (c !== undefined) targets.calories = c;
+      const p = parseNum(tProt); if (p !== undefined) targets.protein_g = p;
+      const i = parseNum(tIron); if (i !== undefined) targets.iron_mg = i;
       await updateProfile({
         baby_name: babyName,
         baby_age_months: isNaN(months) ? 6 : months,
         parent_email: parentEmail,
         parent_phone: parentPhone,
         known_allergens: allergens,
+        nutrition_mode: pedMode ? 'pediatrician' : 'who',
+        nutrition_targets: pedMode ? targets : null,
       } as any);
       Alert.alert('Saved', 'Profile updated');
     } catch (e: any) {
@@ -98,6 +109,41 @@ export default function ProfileScreen() {
             <TouchableOpacity onPress={save} style={styles.primaryBtn} disabled={saving} activeOpacity={0.85} testID="profile-save-btn">
               {saving ? <ActivityIndicator color={COLORS.white} /> : <Text style={styles.primaryBtnText}>Save changes</Text>}
             </TouchableOpacity>
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.pedHeader}>
+              <View style={[styles.linkIcon, { backgroundColor: pedMode ? COLORS.redLight : COLORS.sageLight }]}>
+                <Ionicons name="medkit" size={22} color={pedMode ? COLORS.red : COLORS.charcoal} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.linkTitle}>Pediatrician targets</Text>
+                <Text style={styles.linkSub}>Override WHO defaults with doctor-set values</Text>
+              </View>
+              <TouchableOpacity
+                testID="ped-mode-toggle"
+                onPress={() => setPedMode(v => !v)}
+                style={[styles.toggle, pedMode && styles.toggleOn]}
+                activeOpacity={0.85}
+              >
+                <View style={[styles.toggleDot, pedMode && styles.toggleDotOn]} />
+              </TouchableOpacity>
+            </View>
+
+            {pedMode ? (
+              <View style={{ marginTop: SPACING.md }}>
+                <Field label="CALORIES / DAY (kcal)" value={tCal} onChangeText={setTCal} keyboardType="numeric" placeholder="e.g. 900" testID="ped-calories-input" />
+                <Field label="PROTEIN / DAY (g)" value={tProt} onChangeText={setTProt} keyboardType="numeric" placeholder="e.g. 14" testID="ped-protein-input" />
+                <Field label="IRON / DAY (mg)" value={tIron} onChangeText={setTIron} keyboardType="numeric" placeholder="e.g. 11" testID="ped-iron-input" />
+                <Text style={styles.pedNote}>
+                  Any field you leave blank falls back to WHO complementary-feeding values for your baby's age. Carbs and fat keep the WHO default.
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.pedNote}>
+                Using WHO complementary-feeding guidance (6–8m, 9–11m, 12–23m, 2–3y). Turn on to set your pediatrician's custom targets.
+              </Text>
+            )}
           </View>
 
           <TouchableOpacity onPress={() => router.push('/allergens')} style={styles.linkCard} activeOpacity={0.85}>
@@ -181,4 +227,11 @@ const styles = StyleSheet.create({
 
   logoutBtn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, marginTop: SPACING.md, borderWidth: 1, borderColor: COLORS.borderSage, borderRadius: RADII.pill, backgroundColor: COLORS.white },
   logoutText: { fontFamily: FONT.black, fontSize: 13, color: COLORS.red, letterSpacing: 0.5 },
+
+  pedHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  toggle: { width: 44, height: 26, borderRadius: 13, backgroundColor: COLORS.borderSage, justifyContent: 'center', padding: 2 },
+  toggleOn: { backgroundColor: COLORS.red },
+  toggleDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: COLORS.white },
+  toggleDotOn: { alignSelf: 'flex-end' },
+  pedNote: { fontFamily: FONT.semibold, fontSize: 12, color: COLORS.charcoal70, marginTop: 12, lineHeight: 17 },
 });

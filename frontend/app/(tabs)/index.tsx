@@ -12,8 +12,9 @@ import { COLORS, RADII, FONT, SPACING, SHADOW } from '../../src/lib/theme';
 import { Coachmark, TipButton, TipModal } from '../../src/components/Coachmark';
 
 type Nutrition = {
-  calories: number; protein_g: number; carbs_g: number; fat_g: number;
-  targets: { calories: number; protein_g: number; carbs_g: number; fat_g: number };
+  calories: number; protein_g: number; carbs_g: number; fat_g: number; iron_mg: number;
+  targets: { calories: number; protein_g: number; carbs_g: number; fat_g: number; iron_mg: number };
+  mode: 'who' | 'pediatrician';
   slots_completed: string[];
   meals_logged: number;
 };
@@ -117,7 +118,17 @@ export default function HomeScreen() {
             <Macro label="PROTEIN" value={nutrition?.protein_g ?? 0} target={nutrition?.targets.protein_g ?? 1} unit="g" />
             <Macro label="CARBS"   value={nutrition?.carbs_g ?? 0}   target={nutrition?.targets.carbs_g ?? 1}   unit="g" />
             <Macro label="FAT"     value={nutrition?.fat_g ?? 0}     target={nutrition?.targets.fat_g ?? 1}     unit="g" />
+            <Macro label="IRON"    value={nutrition?.iron_mg ?? 0}   target={nutrition?.targets.iron_mg ?? 1}   unit="mg" />
           </View>
+
+          {nutrition ? (
+            <View style={styles.modeRow}>
+              <Ionicons name={nutrition.mode === 'pediatrician' ? 'medkit' : 'globe'} size={12} color={COLORS.charcoal70} />
+              <Text style={styles.modeText}>
+                {nutrition.mode === 'pediatrician' ? 'PEDIATRICIAN TARGETS' : 'WHO COMPLEMENTARY FEEDING TARGETS'}
+              </Text>
+            </View>
+          ) : null}
 
           {/* Calorie bar */}
           <View style={styles.calBarWrap}>
@@ -251,12 +262,15 @@ const styles = StyleSheet.create({
   heroLabel: { fontFamily: FONT.bold, fontSize: 10, color: COLORS.sage, letterSpacing: 2 },
   heroTitle: { fontFamily: FONT.black, fontSize: 22, color: COLORS.charcoal, marginTop: 4, marginBottom: SPACING.md },
 
-  macrosRow: { flexDirection: 'row', gap: 10, marginBottom: SPACING.md },
-  macro: { flex: 1, backgroundColor: COLORS.glass, borderRadius: 16, padding: 10, borderWidth: 1, borderColor: COLORS.borderSage },
+  macrosRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10 },
+  macro: { flex: 1, minWidth: '45%', backgroundColor: COLORS.glass, borderRadius: 16, padding: 10, borderWidth: 1, borderColor: COLORS.borderSage },
   macroLabel: { fontFamily: FONT.bold, fontSize: 9, letterSpacing: 1.5, color: COLORS.sage },
   macroValue: { fontFamily: FONT.black, fontSize: 16, color: COLORS.charcoal, marginTop: 4 },
   macroBarWrap: { height: 4, borderRadius: 2, backgroundColor: COLORS.borderSage, marginTop: 8, overflow: 'hidden' },
   macroBar: { height: 4, backgroundColor: COLORS.red },
+
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+  modeText: { fontFamily: FONT.bold, fontSize: 9, letterSpacing: 1.5, color: COLORS.charcoal70 },
 
   calBarWrap: { height: 8, borderRadius: 4, backgroundColor: COLORS.borderSage, overflow: 'hidden' },
   calBar: { height: 8, backgroundColor: COLORS.red },

@@ -66,6 +66,10 @@ export type User = {
   parent_phone?: string;
   known_allergens?: string[];
   onboarded?: boolean;
+  nutrition_targets?: {
+    calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number; iron_mg?: number;
+  } | null;
+  nutrition_mode?: 'who' | 'pediatrician';
 };
 
 export type Food = {

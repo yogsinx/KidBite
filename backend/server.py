@@ -101,6 +101,8 @@ class UserOut(BaseModel):
     parent_phone: Optional[str] = None
     known_allergens: List[str] = []
     onboarded: bool = False
+    nutrition_targets: Optional[Dict[str, float]] = None
+    nutrition_mode: str = "who"  # who | pediatrician
 
 
 class AuthOut(BaseModel):
@@ -240,7 +242,21 @@ def _user_to_out(user: Dict[str, Any]) -> "UserOut":
         parent_phone=user.get("parent_phone", ""),
         known_allergens=user.get("known_allergens", []),
         onboarded=user.get("onboarded", False),
+        nutrition_targets=user.get("nutrition_targets"),
+        nutrition_mode=user.get("nutrition_mode", "who"),
     )
+
+
+def _who_targets(age_months: int) -> Dict[str, float]:
+    """WHO-aligned daily targets for complementary feeding. Values are indicative
+    and should be confirmed with a pediatrician for medical decisions."""
+    if age_months < 9:  # 6-8m
+        return {"calories": 600, "protein_g": 11, "carbs_g": 95, "fat_g": 30, "iron_mg": 11}
+    if age_months < 12:  # 9-11m
+        return {"calories": 750, "protein_g": 13, "carbs_g": 110, "fat_g": 35, "iron_mg": 11}
+    if age_months < 24:  # 12-23m
+        return {"calories": 1000, "protein_g": 16, "carbs_g": 130, "fat_g": 40, "iron_mg": 7}
+    return {"calories": 1200, "protein_g": 19, "carbs_g": 130, "fat_g": 45, "iron_mg": 7}
 
 
 @api.post("/auth/login", response_model=AuthOut)
@@ -283,6 +299,18 @@ async def update_profile(
         update["known_allergens"] = [str(x) for x in payload["known_allergens"]][:20]
     if "onboarded" in payload:
         update["onboarded"] = bool(payload["onboarded"])
+    if "nutrition_targets" in payload and isinstance(payload["nutrition_targets"], dict):
+        clean: Dict[str, float] = {}
+        for k in ("calories", "protein_g", "carbs_g", "fat_g", "iron_mg"):
+            v = payload["nutrition_targets"].get(k)
+            if v is not None:
+                try:
+                    clean[k] = max(0, float(v))
+                except Exception:
+                    pass
+        update["nutrition_targets"] = clean
+    if "nutrition_mode" in payload and payload["nutrition_mode"] in ("who", "pediatrician"):
+        update["nutrition_mode"] = payload["nutrition_mode"]
     if update:
         await db.users.update_one({"id": user["id"]}, {"$set": update})
     updated = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
@@ -590,7 +618,7 @@ async def today_nutrition(user=Depends(get_current_user)):
     foods = await hydrate_foods(all_ids)
     food_map = {f["id"]: f for f in foods}
 
-    cals = prot = carbs = fat = 0.0
+    cals = prot = carbs = fat = iron = 0.0
     slots_done = set()
     for log in logs:
         mul = portion_mul.get(log.get("portion_size", "medium"), 1.0)
@@ -605,24 +633,27 @@ async def today_nutrition(user=Depends(get_current_user)):
             prot += ni.get("protein_g", 0) * portion_g / 100
             carbs += ni.get("carbs_g", 0) * portion_g / 100
             fat += ni.get("fat_g", 0) * portion_g / 100
+            iron += ni.get("iron_mg", 0) * portion_g / 100
         if log.get("meal_slot"):
             slots_done.add(log["meal_slot"])
 
     age = user.get("baby_age_months", 9)
-    # Rough daily needs
-    if age < 9:
-        target = {"calories": 600, "protein_g": 11, "carbs_g": 95, "fat_g": 30}
-    elif age < 12:
-        target = {"calories": 750, "protein_g": 13, "carbs_g": 110, "fat_g": 35}
+    mode = user.get("nutrition_mode", "who")
+    who = _who_targets(age)
+    override = user.get("nutrition_targets") or {}
+    if mode == "pediatrician" and override:
+        target = {**who, **override}
     else:
-        target = {"calories": 1000, "protein_g": 16, "carbs_g": 130, "fat_g": 40}
+        target = who
 
     return {
         "calories": round(cals, 1),
         "protein_g": round(prot, 1),
         "carbs_g": round(carbs, 1),
         "fat_g": round(fat, 1),
+        "iron_mg": round(iron, 2),
         "targets": target,
+        "mode": mode,
         "slots_completed": sorted(list(slots_done)),
         "meals_logged": len(logs),
     }
@@ -688,9 +719,9 @@ async def on_startup():
     await db.meal_plans.create_index([("user_id", 1), ("scheduled_date", 1)])
     await db.allergen_tracker.create_index([("user_id", 1), ("food_id", 1)])
 
-    # Seed foods (idempotent)
+    # Seed foods (overwrite to pick up new fields like iron_mg)
     for f in SEED_FOODS:
-        await db.foods.update_one({"id": f["id"]}, {"$setOnInsert": f}, upsert=True)
+        await db.foods.update_one({"id": f["id"]}, {"$set": f}, upsert=True)
     logger.info(f"Seeded {len(SEED_FOODS)} foods")
 
     # Seed admin
