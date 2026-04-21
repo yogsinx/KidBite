@@ -1,0 +1,122 @@
+"""Seeded static food data for BabyBites."""
+
+def _f(fid, name, emoji, category, calories, protein, carbs, fat, vitamins,
+       tips, allergen, age):
+    return {
+        "id": fid,
+        "name": name,
+        "emoji": emoji,
+        "category": category,
+        "nutritional_info": {
+            "calories_per_100g": calories,
+            "protein_g": protein,
+            "carbs_g": carbs,
+            "fat_g": fat,
+            "key_vitamins": vitamins,
+        },
+        "serving_tips": tips,
+        "is_common_allergen": allergen,
+        "age_ready_months": age,
+    }
+
+
+SEED_FOODS = [
+    # Fruits
+    _f("food-apple", "Apple", "🍎", "Fruits", 52, 0.3, 14, 0.2, ["C", "Fiber"],
+       ["Steam and puree for 6m+", "Grate for finger food"], False, 6),
+    _f("food-banana", "Banana", "🍌", "Fruits", 89, 1.1, 23, 0.3, ["B6", "Potassium"],
+       ["Mash with fork", "Great first food"], False, 6),
+    _f("food-avocado", "Avocado", "🥑", "Fruits", 160, 2, 9, 15, ["K", "Folate"],
+       ["Mash ripe flesh", "Mix with banana"], False, 6),
+    _f("food-pear", "Pear", "🍐", "Fruits", 57, 0.4, 15, 0.1, ["C", "K"],
+       ["Steam and puree", "Soft ripe pieces 9m+"], False, 6),
+    _f("food-blueberry", "Blueberries", "🫐", "Fruits", 57, 0.7, 14, 0.3, ["C", "K"],
+       ["Halve for 9m+", "Mash for younger babies"], False, 8),
+    _f("food-strawberry", "Strawberries", "🍓", "Fruits", 32, 0.7, 7.7, 0.3, ["C"],
+       ["Quarter small pieces", "May cause mild skin reaction"], False, 6),
+    _f("food-mango", "Mango", "🥭", "Fruits", 60, 0.8, 15, 0.4, ["A", "C"],
+       ["Soft ripe cubes", "Puree for 6m+"], False, 6),
+    _f("food-peach", "Peach", "🍑", "Fruits", 39, 0.9, 9.5, 0.3, ["A", "C"],
+       ["Peel and soft cubes", "Steam if firm"], False, 6),
+
+    # Vegetables
+    _f("food-sweet-potato", "Sweet Potato", "🍠", "Vegetables", 86, 1.6, 20, 0.1,
+       ["A", "C"], ["Roast and mash", "Popular first food"], False, 6),
+    _f("food-carrot", "Carrot", "🥕", "Vegetables", 41, 0.9, 9.6, 0.2, ["A", "K"],
+       ["Steam until very soft", "Puree or soft sticks"], False, 6),
+    _f("food-broccoli", "Broccoli", "🥦", "Vegetables", 55, 3.7, 11, 0.6, ["C", "K"],
+       ["Steam florets soft", "Great finger food 9m+"], False, 7),
+    _f("food-spinach", "Spinach", "🥬", "Vegetables", 23, 2.9, 3.6, 0.4, ["A", "K", "Iron"],
+       ["Steam and blend", "Mix with potato"], False, 7),
+    _f("food-pumpkin", "Pumpkin", "🎃", "Vegetables", 26, 1, 6.5, 0.1, ["A", "C"],
+       ["Roast and puree", "Mix with yogurt"], False, 6),
+    _f("food-peas", "Peas", "🫛", "Vegetables", 81, 5, 14, 0.4, ["C", "K", "Iron"],
+       ["Steam and mash", "Gentle smash 9m+"], False, 7),
+    _f("food-zucchini", "Zucchini", "🥒", "Vegetables", 17, 1.2, 3.1, 0.3, ["C", "K"],
+       ["Steam and puree", "Soft cubes 9m+"], False, 6),
+    _f("food-cauliflower", "Cauliflower", "🥦", "Vegetables", 25, 1.9, 5, 0.3, ["C", "K"],
+       ["Steam florets", "Puree for 6m+"], False, 7),
+
+    # Grains
+    _f("food-oatmeal", "Oatmeal", "🥣", "Grains", 68, 2.4, 12, 1.4, ["Iron", "Fiber"],
+       ["Cook thin with milk/water", "Mix with fruit"], False, 6),
+    _f("food-rice", "Baby Rice", "🍚", "Grains", 130, 2.7, 28, 0.3, ["Iron"],
+       ["Fortified iron rice", "Mix with breastmilk"], False, 6),
+    _f("food-quinoa", "Quinoa", "🌾", "Grains", 120, 4.4, 21, 1.9, ["Iron", "Magnesium"],
+       ["Cook and mash", "Mix with veg"], False, 8),
+    _f("food-pasta", "Pasta", "🍝", "Grains", 158, 5.8, 31, 0.9, ["B", "Iron"],
+       ["Small soft pieces", "Combine with sauce"], True, 8),
+    _f("food-bread", "Bread", "🍞", "Grains", 265, 9, 49, 3.2, ["B"],
+       ["Toast fingers 9m+", "Avoid crusts early"], True, 8),
+
+    # Proteins
+    _f("food-chicken", "Chicken", "🍗", "Proteins", 165, 31, 0, 3.6, ["B6", "Iron"],
+       ["Shred or puree cooked", "Mix with veg"], False, 7),
+    _f("food-beef", "Beef", "🥩", "Proteins", 250, 26, 0, 15, ["Iron", "B12"],
+       ["Finely minced cooked", "Great iron source"], False, 7),
+    _f("food-lentils", "Lentils", "🫘", "Proteins", 116, 9, 20, 0.4, ["Iron", "Folate"],
+       ["Cook until very soft", "Mash for younger"], False, 7),
+    _f("food-beans", "Black Beans", "🫘", "Proteins", 132, 8.9, 24, 0.5, ["Iron", "Folate"],
+       ["Mash cooked beans", "Mix with rice"], False, 7),
+    _f("food-tofu", "Tofu", "🍱", "Proteins", 76, 8, 1.9, 4.8, ["Iron", "Calcium"],
+       ["Soft cubes", "Puree for 6m+"], True, 6),
+
+    # Dairy
+    _f("food-yogurt", "Yogurt", "🥛", "Dairy", 59, 10, 3.6, 0.4, ["Calcium", "B12"],
+       ["Plain unsweetened full-fat", "Mix with fruit"], True, 6),
+    _f("food-cheese", "Cheese", "🧀", "Dairy", 402, 25, 1.3, 33, ["Calcium", "B12"],
+       ["Grated or soft cubes 9m+", "Choose pasteurized"], True, 8),
+    _f("food-cow-milk", "Cow's Milk", "🥛", "Dairy", 42, 3.4, 5, 1, ["Calcium", "D"],
+       ["Avoid as drink before 12m", "Small amounts in cooking ok"], True, 12),
+
+    # Common allergens (high-risk)
+    _f("food-peanut", "Peanut Butter", "🥜", "Allergens", 588, 25, 20, 50,
+       ["E", "Magnesium"],
+       ["Thin with water to prevent choking", "Introduce early under guidance"],
+       True, 6),
+    _f("food-egg", "Egg", "🥚", "Allergens", 155, 13, 1.1, 11, ["D", "B12", "Choline"],
+       ["Fully cooked scrambled", "Offer yolk and white"], True, 6),
+    _f("food-fish-salmon", "Salmon", "🐟", "Allergens", 208, 20, 0, 13, ["D", "Omega-3"],
+       ["Fully cooked, flaked, bones removed", "Mix with veg"], True, 7),
+    _f("food-shrimp", "Shrimp", "🦐", "Allergens", 99, 24, 0.2, 0.3, ["B12", "Iodine"],
+       ["Finely chopped cooked", "Ensure no shell"], True, 9),
+    _f("food-wheat", "Wheat", "🌾", "Allergens", 340, 13, 71, 2.5, ["B", "Iron"],
+       ["Soft cooked cereal", "Watch for gluten sensitivity"], True, 6),
+    _f("food-soy", "Soy (Edamame)", "🫛", "Allergens", 121, 12, 9, 5, ["K", "Folate"],
+       ["Shelled and mashed", "Soft beans 9m+"], True, 8),
+    _f("food-sesame", "Sesame (Tahini)", "🌰", "Allergens", 595, 17, 21, 54,
+       ["Calcium", "Iron"], ["Thin paste on toast", "Start with small amount"],
+       True, 7),
+    _f("food-cashew", "Cashew Butter", "🥜", "Allergens", 553, 18, 30, 44,
+       ["Magnesium", "Zinc"], ["Thin smooth butter", "Never whole nuts"],
+       True, 7),
+    _f("food-almond", "Almond Butter", "🥜", "Allergens", 576, 21, 22, 49,
+       ["E", "Magnesium"], ["Smooth thinned butter", "Never whole nuts"],
+       True, 7),
+
+    # Extras
+    _f("food-olive-oil", "Olive Oil", "🫒", "Extras", 884, 0, 0, 100, ["E", "K"],
+       ["Drizzle on cooked veg", "Healthy fats"], False, 6),
+    _f("food-butter", "Butter", "🧈", "Extras", 717, 0.9, 0.1, 81, ["A", "D"],
+       ["Small amount on toast", "Use for cooking"], True, 8),
+]
