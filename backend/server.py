@@ -17,6 +17,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
 from seed_foods import SEED_FOODS
+from weekly_plans import get_plan_for_age, MEAL_SLOTS, SLOT_LABELS, SLOT_TIMES, SLOT_EMOJIS
 
 # --- Setup ---
 mongo_url = os.environ['MONGO_URL']
@@ -80,6 +81,9 @@ class RegisterIn(BaseModel):
     password: str = Field(min_length=6)
     baby_name: str = Field(min_length=1, max_length=40)
     baby_age_months: int = Field(ge=0, le=72)
+    parent_email: Optional[EmailStr] = None
+    parent_phone: Optional[str] = None
+    known_allergens: Optional[List[str]] = None
 
 
 class LoginIn(BaseModel):
@@ -93,6 +97,10 @@ class UserOut(BaseModel):
     baby_name: str
     baby_age_months: int
     role: str = "user"
+    parent_email: Optional[str] = None
+    parent_phone: Optional[str] = None
+    known_allergens: List[str] = []
+    onboarded: bool = False
 
 
 class AuthOut(BaseModel):
@@ -113,6 +121,7 @@ class FoodOut(BaseModel):
 
 class MealLogIn(BaseModel):
     timestamp: Optional[str] = None  # ISO
+    meal_slot: Optional[str] = None  # early_morning | breakfast | lunch | evening_snack | dinner
     portion_size: str  # small | medium | large
     texture: str  # puree | mashed | soft | finger
     notes: Optional[str] = ""
@@ -124,6 +133,7 @@ class MealLogOut(BaseModel):
     id: str
     user_id: str
     timestamp: str
+    meal_slot: Optional[str] = None
     portion_size: str
     texture: str
     notes: str
@@ -194,6 +204,10 @@ async def register(data: RegisterIn):
         "password_hash": hash_password(data.password),
         "baby_name": data.baby_name,
         "baby_age_months": data.baby_age_months,
+        "parent_email": (data.parent_email or email).lower() if data.parent_email else email,
+        "parent_phone": data.parent_phone or "",
+        "known_allergens": data.known_allergens or [],
+        "onboarded": True,
         "role": "user",
         "created_at": now_iso(),
     }
@@ -207,7 +221,25 @@ async def register(data: RegisterIn):
             baby_name=data.baby_name,
             baby_age_months=data.baby_age_months,
             role="user",
+            parent_email=doc["parent_email"],
+            parent_phone=doc["parent_phone"],
+            known_allergens=doc["known_allergens"],
+            onboarded=True,
         ),
+    )
+
+
+def _user_to_out(user: Dict[str, Any]) -> "UserOut":
+    return UserOut(
+        id=user["id"],
+        email=user["email"],
+        baby_name=user.get("baby_name", "Baby"),
+        baby_age_months=user.get("baby_age_months", 6),
+        role=user.get("role", "user"),
+        parent_email=user.get("parent_email"),
+        parent_phone=user.get("parent_phone", ""),
+        known_allergens=user.get("known_allergens", []),
+        onboarded=user.get("onboarded", False),
     )
 
 
@@ -218,27 +250,12 @@ async def login(data: LoginIn):
     if not user or not verify_password(data.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     token = make_token(user["id"], email)
-    return AuthOut(
-        access_token=token,
-        user=UserOut(
-            id=user["id"],
-            email=user["email"],
-            baby_name=user.get("baby_name", "Baby"),
-            baby_age_months=user.get("baby_age_months", 6),
-            role=user.get("role", "user"),
-        ),
-    )
+    return AuthOut(access_token=token, user=_user_to_out(user))
 
 
 @api.get("/auth/me", response_model=UserOut)
 async def me(user=Depends(get_current_user)):
-    return UserOut(
-        id=user["id"],
-        email=user["email"],
-        baby_name=user.get("baby_name", "Baby"),
-        baby_age_months=user.get("baby_age_months", 6),
-        role=user.get("role", "user"),
-    )
+    return _user_to_out(user)
 
 
 @api.post("/auth/logout")
@@ -258,16 +275,18 @@ async def update_profile(
             update["baby_age_months"] = max(0, min(72, int(payload["baby_age_months"])))
         except Exception:
             pass
+    if "parent_email" in payload and isinstance(payload["parent_email"], str):
+        update["parent_email"] = payload["parent_email"].lower()
+    if "parent_phone" in payload and isinstance(payload["parent_phone"], str):
+        update["parent_phone"] = payload["parent_phone"][:30]
+    if "known_allergens" in payload and isinstance(payload["known_allergens"], list):
+        update["known_allergens"] = [str(x) for x in payload["known_allergens"]][:20]
+    if "onboarded" in payload:
+        update["onboarded"] = bool(payload["onboarded"])
     if update:
         await db.users.update_one({"id": user["id"]}, {"$set": update})
     updated = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
-    return UserOut(
-        id=updated["id"],
-        email=updated["email"],
-        baby_name=updated.get("baby_name", "Baby"),
-        baby_age_months=updated.get("baby_age_months", 6),
-        role=updated.get("role", "user"),
-    )
+    return _user_to_out(updated)
 
 
 # --- Foods ---
@@ -302,6 +321,7 @@ async def create_meal_log(data: MealLogIn, user=Depends(get_current_user)):
         "id": log_id,
         "user_id": user["id"],
         "timestamp": ts,
+        "meal_slot": data.meal_slot,
         "portion_size": data.portion_size,
         "texture": data.texture,
         "notes": data.notes or "",
@@ -495,10 +515,157 @@ async def shopping_list(user=Depends(get_current_user)):
     return out
 
 
+# --- Weekly Plan / Nutrition / Custom Plan ---
+
+@api.get("/weekly-plan/template")
+async def weekly_plan_template(user=Depends(get_current_user)):
+    age = user.get("baby_age_months", 6)
+    data = get_plan_for_age(age)
+    # hydrate food_ids
+    all_ids = set()
+    for day in data["plan"].values():
+        for slot in day.values():
+            for fid in slot:
+                all_ids.add(fid)
+    foods = await hydrate_foods(list(all_ids))
+    food_map = {f["id"]: f for f in foods}
+    hydrated = {}
+    for day, slots in data["plan"].items():
+        hydrated[day] = {
+            slot: [food_map[fid] for fid in fids if fid in food_map]
+            for slot, fids in slots.items()
+        }
+    return {
+        "bracket": data["bracket"],
+        "slots": MEAL_SLOTS,
+        "slot_labels": SLOT_LABELS,
+        "slot_times": SLOT_TIMES,
+        "slot_emojis": SLOT_EMOJIS,
+        "plan": hydrated,
+    }
+
+
+@api.get("/my-weekly-plan")
+async def get_my_plan(user=Depends(get_current_user)):
+    doc = await db.user_plans.find_one({"user_id": user["id"]}, {"_id": 0})
+    if not doc:
+        return {"plan": None}
+    all_ids = set()
+    for day in doc["plan"].values():
+        for slot in day.values():
+            for fid in slot:
+                all_ids.add(fid)
+    foods = await hydrate_foods(list(all_ids))
+    food_map = {f["id"]: f for f in foods}
+    hydrated = {}
+    for day, slots in doc["plan"].items():
+        hydrated[day] = {
+            slot: [food_map[fid] for fid in fids if fid in food_map]
+            for slot, fids in slots.items()
+        }
+    return {"plan": hydrated, "raw": doc["plan"]}
+
+
+@api.put("/my-weekly-plan")
+async def save_my_plan(payload: Dict[str, Any], user=Depends(get_current_user)):
+    plan = payload.get("plan") or {}
+    await db.user_plans.update_one(
+        {"user_id": user["id"]},
+        {"$set": {"user_id": user["id"], "plan": plan, "updated_at": now_iso()}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+@api.get("/stats/today-nutrition")
+async def today_nutrition(user=Depends(get_current_user)):
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    logs = await db.meal_logs.find(
+        {"user_id": user["id"], "timestamp": {"$regex": f"^{today}"}},
+        {"_id": 0},
+    ).to_list(200)
+
+    portion_mul = {"small": 0.6, "medium": 1.0, "large": 1.4}
+    all_ids = list({fid for log in logs for fid in log.get("food_ids", [])})
+    foods = await hydrate_foods(all_ids)
+    food_map = {f["id"]: f for f in foods}
+
+    cals = prot = carbs = fat = 0.0
+    slots_done = set()
+    for log in logs:
+        mul = portion_mul.get(log.get("portion_size", "medium"), 1.0)
+        # each food contributes a serving (~60g)
+        portion_g = 60 * mul
+        for fid in log.get("food_ids", []):
+            f = food_map.get(fid)
+            if not f:
+                continue
+            ni = f.get("nutritional_info", {})
+            cals += ni.get("calories_per_100g", 0) * portion_g / 100
+            prot += ni.get("protein_g", 0) * portion_g / 100
+            carbs += ni.get("carbs_g", 0) * portion_g / 100
+            fat += ni.get("fat_g", 0) * portion_g / 100
+        if log.get("meal_slot"):
+            slots_done.add(log["meal_slot"])
+
+    age = user.get("baby_age_months", 9)
+    # Rough daily needs
+    if age < 9:
+        target = {"calories": 600, "protein_g": 11, "carbs_g": 95, "fat_g": 30}
+    elif age < 12:
+        target = {"calories": 750, "protein_g": 13, "carbs_g": 110, "fat_g": 35}
+    else:
+        target = {"calories": 1000, "protein_g": 16, "carbs_g": 130, "fat_g": 40}
+
+    return {
+        "calories": round(cals, 1),
+        "protein_g": round(prot, 1),
+        "carbs_g": round(carbs, 1),
+        "fat_g": round(fat, 1),
+        "targets": target,
+        "slots_completed": sorted(list(slots_done)),
+        "meals_logged": len(logs),
+    }
+
+
+@api.get("/stats/week-nutrition")
+async def week_nutrition(user=Depends(get_current_user)):
+    today = datetime.now(timezone.utc)
+    portion_mul = {"small": 0.6, "medium": 1.0, "large": 1.4}
+    days = []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        dstr = d.strftime("%Y-%m-%d")
+        logs = await db.meal_logs.find(
+            {"user_id": user["id"], "timestamp": {"$regex": f"^{dstr}"}},
+            {"_id": 0},
+        ).to_list(200)
+        all_ids = list({fid for log in logs for fid in log.get("food_ids", [])})
+        foods = await hydrate_foods(all_ids)
+        food_map = {f["id"]: f for f in foods}
+        cals = 0.0
+        for log in logs:
+            mul = portion_mul.get(log.get("portion_size", "medium"), 1.0)
+            portion_g = 60 * mul
+            for fid in log.get("food_ids", []):
+                f = food_map.get(fid)
+                if not f:
+                    continue
+                ni = f.get("nutritional_info", {})
+                cals += ni.get("calories_per_100g", 0) * portion_g / 100
+        days.append({
+            "date": dstr,
+            "day": d.strftime("%a"),
+            "calories": round(cals, 0),
+            "meals": len(logs),
+        })
+    return {"days": days}
+
+
 # --- Health ---
 @api.get("/")
 async def root():
-    return {"app": "BabyBites", "status": "ok"}
+    return {"app": "KidBite", "status": "ok"}
 
 
 app.include_router(api)

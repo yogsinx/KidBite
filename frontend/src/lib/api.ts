@@ -62,6 +62,10 @@ export type User = {
   baby_name: string;
   baby_age_months: number;
   role: string;
+  parent_email?: string;
+  parent_phone?: string;
+  known_allergens?: string[];
+  onboarded?: boolean;
 };
 
 export type Food = {

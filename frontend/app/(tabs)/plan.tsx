@@ -106,6 +106,23 @@ export default function PlanScreen() {
 
       <ScrollView contentContainerStyle={styles.list}>
         <TouchableOpacity
+          testID="open-weekly-plan"
+          onPress={() => router.push('/weekly-plan')}
+          activeOpacity={0.85}
+          style={styles.suggestCard}
+        >
+          <View style={styles.suggestIcon}>
+            <Ionicons name="sparkles" size={22} color={COLORS.white} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.suggestLabel}>SUGGESTED</Text>
+            <Text style={styles.suggestTitle}>Age-based weekly diet plan</Text>
+            <Text style={styles.suggestSub}>Curated 7-day · 5-meal template</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
           testID="add-plan-btn"
           onPress={() => router.push({ pathname: '/plan-meal', params: { date: format(selectedDate, 'yyyy-MM-dd') } })}
           activeOpacity={0.85}
@@ -238,4 +255,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.offWhite,
   },
   checkBtnRed: { backgroundColor: COLORS.red, borderColor: COLORS.red },
+
+  suggestCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14,
+    backgroundColor: COLORS.charcoal, borderRadius: RADII.nested, marginBottom: 12,
+  },
+  suggestIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: COLORS.red, alignItems: 'center', justifyContent: 'center' },
+  suggestLabel: { fontFamily: FONT.bold, fontSize: 10, color: COLORS.sage, letterSpacing: 2 },
+  suggestTitle: { fontFamily: FONT.black, fontSize: 15, color: COLORS.white, marginTop: 2 },
+  suggestSub: { fontFamily: FONT.semibold, fontSize: 12, color: COLORS.sage, marginTop: 2 },
 });

@@ -1,0 +1,47 @@
+{
+  "summary": "KidBite iteration 2 E2E: Backend 38/38 pytest passing (100%) including all extended features (3-step register with parent_email/phone/known_allergens, weekly-plan template hydrated with 5 slots x 7 days, my-weekly-plan PUT/GET, today-nutrition w/ slots_completed & targets, week-nutrition 7-day array, meal_slot on meal-logs, profile PATCH extended fields). Admin login admin@kidbite.com/admin123 works. Frontend: login -> home shows reminder hero with 0/5 meals & macros, 5 meal-slot rows hydrated, 4 tabs (Home/Foods/Learn/Plan) + center red FAB. Learn tab lists 4 articles with filter chips (STARTER/PORTIONS/SAFETY/MINDSET + ALL) and article detail opens/back works. FAB opens log-meal modal with 5 slot selector, age-filter, search, portion/texture/reaction pills. Submitting a breakfast log updated home DOM instantly (0/5->1/5 meals, 754->1099 kcal, slot-breakfast shows 'Almond Butter' + checkmark). Tapping avatar opens /profile with extended fields (parent email, phone, 9 allergen chips multi-select) + save. Weekly-plan screen renders bracket + day picker (Monday pill) + slot cards.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "global", "issues": ["'shadow*' style props deprecation warnings (RN Web) and 'props.pointerEvents is deprecated' warnings - non-blocking, cosmetic migration to boxShadow / style.pointerEvents"]}
+    ],
+    "react_native_issues": [
+      {"component": "package.json", "issue": "Expo SDK compatibility warning: @react-native-async-storage/async-storage@3.0.2 (expected 2.2.0) and expo-secure-store@55.0.13 (expected ~15.0.8). App runs fine on web preview; may cause issues on native device builds."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_babybites_api.py",
+    "/app/backend/tests/test_kidbite_extended.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Align async-storage and expo-secure-store versions with Expo SDK expectations via `yarn expo install --check` to silence native compatibility warnings.",
+    "(Optional) Weekly-plan screen: when a custom plan already exists, the toggle defaults to 'custom' and the 'USE' template button is hidden until the user taps 'view-template'. Verified flow works (tested saving via backend pytest); consider making the CTA always visible or auto-switching first-time users to 'template' view.",
+    "(Optional) Migrate deprecated RN Web styles (shadow* -> boxShadow, props.pointerEvents -> style.pointerEvents) to remove console noise."
+  ],
+  "critical_code_review_comments": [
+    "server.py: extended register fallback for parent_email uses the user's own email when not provided - sensible default.",
+    "PATCH /api/auth/profile correctly clamps baby_age_months 0..72 and truncates known_allergens to 20 items / phone to 30 chars.",
+    "/api/my-weekly-plan returns both hydrated (foods) and raw (ids) keys - enables read-modify-write flows on the frontend.",
+    "/api/stats/today-nutrition computes calories via portion_multiplier (small:0.6 / medium:1.0 / large:1.4) x 60g serving x per-food macros from nutritional_info - reasonable for a baby-tracker MVP.",
+    "slots_completed is computed from meal_slot values on logs - correctly returns only slots that were actually logged today.",
+    "Admin seed is idempotent and re-syncs password if ADMIN_PASSWORD changes - good pattern.",
+    "weekly_plans.py uses hand-curated per-age-bracket templates (6-8m / 9-11m / 12m+) with 7 days x 5 slots each - all food ids referenced exist in SEED_FOODS (verified via hydration test).",
+    "CORS allow_origins=['*'] with allow_credentials=True is technically invalid per CORS spec; harmless here because mobile client uses Bearer tokens (no cookies)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_babybites_api.py",
+    "/app/backend/tests/test_kidbite_extended.py",
+    "/app/test_reports/iteration_2.json"
+  ],
+  "success_rate": {"backend": "100% (38/38)", "frontend": "100% of tested flows (login, home hero + slots + tabs + FAB, Learn articles + filters + detail, Plan tab -> weekly-plan screen, log-meal modal submit -> home updates, profile extended fields + allergens)"},
+  "seed_data_creation": "Backend auto-seeds on startup: 40 foods + admin user (admin@kidbite.com / admin123 from /app/backend/.env). No manual seeding needed. Pytest also registered several TEST_* users with extended fields for coverage.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin is now admin@kidbite.com (not @babybites.com). Use EXPO_PUBLIC_BACKEND_URL from /app/frontend/.env. Run: cd /app/backend/tests && pytest -v --junitxml=/app/test_reports/pytest/pytest_results.xml. For frontend automation, pre-dismiss coachmarks via localStorage key 'kidbite_coachmarks_seen_v1' with JSON {home:true,learn:true} to avoid overlay. Mobile viewport 390x844. The 'All' filter chip testID is 'learn-filter-ALL' (uppercase, not 'all'). On weekly-plan screen the 'use-template-btn' only shows when viewMode='template' AND a custom plan isn't already set - if testing, click [data-testid=\"view-template\"] first.",
+  "rca_of_issue": "No blocking bugs found. Only cosmetic RN Web deprecation warnings and Expo SDK package version drift on async-storage + expo-secure-store."
+}

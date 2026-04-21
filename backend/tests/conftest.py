@@ -12,8 +12,8 @@ BASE_URL = (
     or os.environ.get("EXPO_BACKEND_URL")
 ).rstrip("/")
 
-ADMIN_EMAIL = "admin@babybites.com"
-ADMIN_PASSWORD = "admin123"
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@kidbite.com")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
 
 @pytest.fixture(scope="session")

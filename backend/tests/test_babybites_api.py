@@ -13,7 +13,7 @@ def test_root(api_client):
     r = api_client.get(f"{BASE_URL}/api/")
     assert r.status_code == 200
     body = r.json()
-    assert body.get("app") == "BabyBites"
+    assert body.get("app") == "KidBite"
 
 
 # ---------------- Auth ----------------
