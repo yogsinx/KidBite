@@ -1,0 +1,212 @@
+{
+  "project_name": "BabyBites",
+  "theme": "Light",
+  "archetype": "Sophisticated Playful",
+  "colors": {
+    "primary": {
+      "text": "#171e19",
+      "background": "#eeebe3",
+      "surface": "#ffffff"
+    },
+    "accent": {
+      "sage": "#b7c6c2",
+      "danger": "#ca0013"
+    },
+    "utility": {
+      "border": "rgba(183, 198, 194, 0.3)",
+      "glass": "rgba(255, 255, 255, 0.8)",
+      "danger_light": "rgba(202, 0, 19, 0.1)"
+    }
+  },
+  "typography": {
+    "font_family": "Nunito",
+    "scales": {
+      "h1": {
+        "size": "32px",
+        "weight": "900",
+        "line_height": "1.2"
+      },
+      "h2": {
+        "size": "20px",
+        "weight": "900",
+        "line_height": "1.3"
+      },
+      "h3": {
+        "size": "18px",
+        "weight": "700",
+        "line_height": "1.4"
+      },
+      "body_bold": {
+        "size": "14px",
+        "weight": "700",
+        "line_height": "1.5"
+      },
+      "label_large": {
+        "size": "12px",
+        "weight": "700",
+        "text_transform": "uppercase",
+        "letter_spacing": "0.05em"
+      },
+      "label_small": {
+        "size": "10px",
+        "weight": "700",
+        "text_transform": "uppercase",
+        "letter_spacing": "0.1em"
+      }
+    }
+  },
+  "borders_and_radii": {
+    "main_card": "40px",
+    "nested_item": "24px",
+    "small_item": "16px",
+    "border_style": "1px solid rgba(183, 198, 194, 0.3)"
+  },
+  "components": {
+    "header": {
+      "padding_top": "56px",
+      "layout": "flex justify-between items-center",
+      "left_content": "12px uppercase label (label_large) + 30px bold name (h1)",
+      "right_content": "48px circular profile image with 2px white border + 16px red notification badge (#ca0013) positioned top-right"
+    },
+    "horizontal_scroll_selector": {
+      "description": "Category or Day selector",
+      "inactive": "56x56px white square, 16px radius, #171e19 text",
+      "active": "160px wide pill, #171e19 background, 40px red circle (#ca0013) inside, white text"
+    },
+    "hero_feature_card": {
+      "background": "#ffffff",
+      "radius": "40px",
+      "decorations": "Semi-transparent blob top-right",
+      "icon_container": "64x64px holding emoji",
+      "nested_grid": "2-column grid (Portion, Texture), white-glass (rgba(255,255,255,0.8)) background, 16px radius",
+      "alert_box": "Nested alert info box for allergens/warnings using #ca0013"
+    },
+    "secondary_feed_items": {
+      "background": "#ffffff",
+      "radius": "24px",
+      "border": "1px solid rgba(183, 198, 194, 0.3)",
+      "icon_container": "56x56px, 10% opacity color background",
+      "typography": "18px bold heading (#171e19)",
+      "action": "Circular 40px trailing checkbox"
+    },
+    "floating_navigation": {
+      "layout": "Bottom pill, 8px from screen edges",
+      "height": "64px",
+      "background": "#171e19",
+      "center_button": "56px red circle (#ca0013) with -32px vertical offset, 4px #eeebe3 border cutout",
+      "icons": "48px container, white for active state, #b7c6c2 for inactive state"
+    },
+    "bento_metric_card": {
+      "background": "rgba(255, 255, 255, 0.8)",
+      "blur": "backdrop-blur",
+      "radius": "16px",
+      "padding": "12px",
+      "title": "10px uppercase (label_small)",
+      "content": "14px bold (body_bold)",
+      "icon": "32px circular icon in #ca0013 at 10% opacity background"
+    }
+  },
+  "screens": {
+    "home_dashboard": {
+      "description": "Main landing screen after auth.",
+      "elements": [
+        "Header component (Greeting + Profile)",
+        "Horizontal Scroll Selector (Days of week)",
+        "Hero Feature Card (Next planned meal or latest logged)",
+        "Section Title: 'Recent Meals'",
+        "Secondary Feed Items (List of past meals)"
+      ]
+    },
+    "meal_log": {
+      "description": "Form to record a baby's meal and potential reactions.",
+      "elements": [
+        "Header with Back button",
+        "Searchable Food input (Bento Metric Card style)",
+        "2-Col Grid for Portion and Texture selectors",
+        "Multiline notes text area (24px radius, sage border)",
+        "Reaction logger: Horizontal list of emojis/severity",
+        "Primary CTA button: Vibrant Red (#ca0013), pill shape, full width"
+      ]
+    },
+    "food_explorer": {
+      "description": "Database of seeded baby foods with nutritional info.",
+      "elements": [
+        "Header + Search bar (24px radius)",
+        "Grid of Bento Metric Cards showing foods",
+        "Each card includes allergen flags (Red #ca0013 for high-risk)"
+      ]
+    },
+    "allergen_tracker": {
+      "description": "Log and monitor food reactions over time.",
+      "elements": [
+        "Header: 'Allergies & Reactions'",
+        "List of Secondary Feed Items",
+        "Each item: Food name, Date, Severity badge (Vibrant Red for severe, Sage for mild/none)"
+      ]
+    },
+    "meal_planner": {
+      "description": "Schedule upcoming meals.",
+      "elements": [
+        "Horizontal Scroll Selector for Dates",
+        "Empty state: 'Plan a meal' with sage accents",
+        "Scheduled meals shown as Secondary Feed Items"
+      ]
+    },
+    "shopping_list": {
+      "description": "Aggregated grocery list from meal planner.",
+      "elements": [
+        "Header: 'Grocery List'",
+        "List of Secondary Feed Items with trailing 40px circular checkboxes",
+        "Completed items: opacity 50%, strikethrough text"
+      ]
+    },
+    "profile_auth": {
+      "description": "User authentication and app settings.",
+      "elements": [
+        "Auth: Clean input fields (24px radius, sage border), large Vibrant Red CTA",
+        "Profile: Baby details (Name, Age in months)",
+        "Settings toggles using sage active state"
+      ]
+    }
+  },
+  "media_urls": {
+    "hero_lifestyle": [
+      {
+        "url": "https://images.pexels.com/photos/7946746/pexels-photo-7946746.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Father feeding baby, great for onboarding or profile hero"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1760267982929-b038bf9b82e0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwyfHxiYWJ5JTIwZWF0aW5nJTIwbWVhbHxlbnwwfHx8fDE3NzY3NjQwNjV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Child eating with a pink bowl, good for meal complete state"
+      }
+    ],
+    "food_ingredients": [
+      {
+        "url": "https://images.unsplash.com/photo-1570863942420-2b78230e45ee?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwzfHxiYWJ5JTIwZm9vZCUyMHB1cmVlc3xlbnwwfHx8fDE3NzY3NjQwNjV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Sliced green apple, carrots, lemon - Use for food explorer category images"
+      },
+      {
+        "url": "https://images.pexels.com/photos/3987358/pexels-photo-3987358.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Fresh vegetables on marble - Use for recipe or ingredient backgrounds"
+      }
+    ],
+    "meal_prep": [
+      {
+        "url": "https://images.unsplash.com/photo-1642379831568-aa4e13c805c1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxiYWJ5JTIwZm9vZCUyMHB1cmVlc3xlbnwwfHx8fDE3NzY3NjQwNjV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Child's plate with spoons - Great for empty state in Meal Planner"
+      }
+    ]
+  },
+  "testing": {
+    "data_testid_requirement": "All interactive elements, inputs, buttons, and navigation links MUST include a kebab-case data-testid attribute describing their functional role."
+  },
+  "instructions_to_main_agent": [
+    "Strictly adhere to the Nunito typeface across all weights.",
+    "Do not use pure black (#000000). Always use Charcoal (#171e19) for dark text and backgrounds.",
+    "Use Vibrant Red (#ca0013) exclusively for critical actions, CTAs, or alert flags. Do not use it for decorative backgrounds.",
+    "Apply backdrop-blur and rgba colors for glass effects as specified in Bento cards and nested elements.",
+    "Ensure the floating navigation center button correctly overflows its container using a negative offset.",
+    "Implement rounded corners exact to the specs: 40px for main cards, 24px for lists, 16px for bento metrics.",
+    "All components should be developed using NativeWind or standard Tailwind CSS (applicable in React Native for Web setup) depending on the actual environment configuration, utilizing standard js files."
+  ]
+}
