@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { format, parseISO, startOfWeek, addDays, isSameDay } from 'date-fns';
 import { useAuth } from '../../src/context/AuthContext';
 import { api, MealLog, Food } from '../../src/lib/api';
+import { ARTICLES } from '../../src/lib/articles';
 import { COLORS, RADII, FONT, SPACING, SHADOW } from '../../src/lib/theme';
 
 export default function HomeScreen() {
@@ -166,6 +167,44 @@ export default function HomeScreen() {
           logs.map((log) => <MealCard key={log.id} log={log} onPress={() => {}} />)
         )}
 
+        {/* Articles */}
+        <View style={[styles.sectionHeader, { marginTop: SPACING.lg }]}>
+          <View>
+            <Text style={styles.sectionLabelSmall}>LEARN</Text>
+            <Text style={styles.sectionTitle}>Guides for new parents</Text>
+          </View>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.articlesScroll}
+          contentContainerStyle={styles.articlesRow}
+        >
+          {ARTICLES.map((a) => (
+            <TouchableOpacity
+              key={a.id}
+              testID={`article-${a.id}`}
+              onPress={() => router.push(`/article/${a.id}`)}
+              activeOpacity={0.9}
+              style={styles.articleCard}
+            >
+              <Image source={{ uri: a.cover }} style={styles.articleImg} />
+              <View style={styles.articleOverlay} />
+              <View style={styles.articleTag}>
+                <Text style={styles.articleTagText}>{a.tag}</Text>
+              </View>
+              <View style={styles.articleFooter}>
+                <View style={styles.articleEmoji}><Text style={{ fontSize: 22 }}>{a.emoji}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.articleTitle} numberOfLines={2}>{a.title}</Text>
+                  <Text style={styles.articleReadTime}>{a.readTime} READ</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
         <View style={{ height: 140 }} />
       </ScrollView>
     </SafeAreaView>
@@ -318,4 +357,30 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     backgroundColor: COLORS.offWhite,
   },
+
+  sectionLabelSmall: { fontFamily: FONT.bold, fontSize: 10, letterSpacing: 2, color: COLORS.sage },
+  articlesScroll: { marginHorizontal: -SPACING.lg, flexGrow: 0, flexShrink: 0 },
+  articlesRow: { paddingHorizontal: SPACING.lg, gap: 12 },
+  articleCard: {
+    width: 260, height: 200, borderRadius: RADII.main, overflow: 'hidden',
+    backgroundColor: COLORS.sageLight, position: 'relative',
+  },
+  articleImg: { width: '100%', height: '100%' },
+  articleOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(23,30,25,0.35)' },
+  articleTag: {
+    position: 'absolute', top: 14, left: 14,
+    paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: COLORS.red,
+  },
+  articleTagText: { fontFamily: FONT.black, fontSize: 9, color: COLORS.white, letterSpacing: 1.2 },
+  articleFooter: {
+    position: 'absolute', left: 12, right: 12, bottom: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: COLORS.glass, borderRadius: RADII.nested, padding: 10,
+  },
+  articleEmoji: {
+    width: 40, height: 40, borderRadius: 14, backgroundColor: COLORS.white,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  articleTitle: { fontFamily: FONT.black, fontSize: 13, color: COLORS.charcoal, lineHeight: 17 },
+  articleReadTime: { fontFamily: FONT.bold, fontSize: 9, color: COLORS.charcoal70, letterSpacing: 1, marginTop: 3 },
 });

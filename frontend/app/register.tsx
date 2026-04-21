@@ -50,7 +50,7 @@ export default function RegisterScreen() {
 
           <View style={styles.heroCard}>
             <Text style={styles.label}>Hello parent</Text>
-            <Text style={styles.title}>Let's get you{'\n'}started with BabyBites.</Text>
+            <Text style={styles.title}>Let's get you{'\n'}started with KidBite.</Text>
 
             <Input testID="register-babyname-input" label="Baby's name" value={babyName} onChangeText={setBabyName} placeholder="Luna" />
             <Input testID="register-age-input" label="Age (months)" value={ageMonths} onChangeText={setAgeMonths} placeholder="9" keyboardType="numeric" />

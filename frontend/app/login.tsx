@@ -30,12 +30,12 @@ export default function LoginScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.logoRow}>
             <View style={styles.logoBadge}><Text style={styles.logoEmoji}>🍼</Text></View>
-            <Text style={styles.brand}>BabyBites</Text>
+            <Text style={styles.brand}>KidBite</Text>
           </View>
 
           <View style={styles.heroCard}>
             <Text style={styles.label}>Welcome back</Text>
-            <Text style={styles.title}>Sign in to track{'\n'}your little one's meals.</Text>
+            <Text style={styles.title}>Sign in to nourish{'\n'}your little one.</Text>
 
             <View style={styles.field}>
               <Text style={styles.fieldLabel}>Email</Text>
@@ -88,7 +88,7 @@ export default function LoginScreen() {
 
           <View style={styles.hintCard}>
             <Text style={styles.hintLabel}>DEMO</Text>
-            <Text style={styles.hintText}>admin@babybites.com · admin123</Text>
+            <Text style={styles.hintText}>admin@kidbite.com · admin123</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

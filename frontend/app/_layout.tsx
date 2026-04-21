@@ -65,6 +65,7 @@ export default function RootLayout() {
             <Stack.Screen name="allergens" />
             <Stack.Screen name="shopping" />
             <Stack.Screen name="food/[id]" />
+            <Stack.Screen name="article/[id]" />
             <Stack.Screen name="plan-meal" options={{ presentation: 'modal' }} />
           </Stack>
         </RootGate>

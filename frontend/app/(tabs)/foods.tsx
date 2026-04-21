@@ -57,7 +57,12 @@ export default function FoodsScreen() {
         />
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catsRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.catsRow}
+        style={styles.catsScroll}
+      >
         {CATEGORIES.map((c) => {
           const active = c === category;
           return (
@@ -136,7 +141,8 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontFamily: FONT.semibold, fontSize: 14, color: COLORS.charcoal, paddingVertical: 0 },
 
-  catsRow: { paddingHorizontal: SPACING.lg, gap: 8, paddingBottom: SPACING.md },
+  catsScroll: { flexGrow: 0, flexShrink: 0, marginBottom: SPACING.sm },
+  catsRow: { paddingHorizontal: SPACING.lg, gap: 8, paddingVertical: 4, alignItems: 'center' },
   cat: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999,
